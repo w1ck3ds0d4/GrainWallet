@@ -7,15 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Confluent.Kafka" Version="13.3.5" />
-    <PackageReference Include="Aspire.Npgsql" Version="13.3.5" />
-    <PackageReference Include="Confluent.Kafka" Version="2.13.2" />
+    <PackageReference Include="Aspire.Confluent.Kafka" Version="17.0.0" />
+    <PackageReference Include="Aspire.Npgsql" Version="17.0.0" />
+    <PackageReference Include="Confluent.Kafka" Version="2.16.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
-    <PackageReference Include="Microsoft.Orleans.Persistence.AdoNet" Version="10.1.0" />
-    <PackageReference Include="Microsoft.Orleans.Clustering.AdoNet" Version="10.1.0" />
-    <PackageReference Include="Microsoft.Orleans.Server" Version="10.1.0" />
-    <PackageReference Include="Npgsql" Version="10.0.3" />
-    <PackageReference Include="Scalar.AspNetCore" Version="2.14.14" />
+    <PackageReference Include="Microsoft.Orleans.Persistence.AdoNet" Version="10.4.2" />
+    <PackageReference Include="Microsoft.Orleans.Clustering.AdoNet" Version="10.4.2" />
+    <PackageReference Include="Microsoft.Orleans.Server" Version="10.4.2" />
+    <PackageReference Include="Npgsql" Version="11.0.0" />
+    <PackageReference Include="Scalar.AspNetCore" Version="3.4.1" />
   </ItemGroup>
 
   <ItemGroup>
