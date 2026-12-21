@@ -145,9 +145,11 @@ The v2 changes are listed in full in [v2/CHANGELOG_V2.md](v2/CHANGELOG_V2.md).
 ```powershell
 dotnet format GrainWallet.slnx --verify-no-changes --severity error
 dotnet build  GrainWallet.slnx -c Release -warnaserror
+dotnet test   v1/GrainWallet.slnx -c Release
+dotnet test   v2/GrainWallet.slnx -c Release
 ```
 
-These also run, together with `dotnet test`, on every push and PR to `main` through `.github/workflows/ci.yml`. The hub's `GrainWallet.slnx` references only the Dashboard project; each `vN/` folder ships its own solution if you want to build that version in isolation.
+These also run on every push and PR to `main` through `.github/workflows/ci.yml`. The hub's `GrainWallet.slnx` references only the Dashboard project, so each `vN/` folder is built and tested from its own solution. Their component tests start Postgres and Kafka containers, so Docker has to be running.
 
 ## Security
 
