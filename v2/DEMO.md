@@ -45,9 +45,9 @@ Or hit `F5` in VS Code. The Aspire dashboard pops in the browser. Point at:
 - Open the Kafka UI in another tab. The `wallet.events` topic shows
   with 6 partitions (created by `KafkaTopicInitializer` on startup).
 - Open the api logs tab; show the schema bootstrap message
-  "Bootstrapping schema (orleans=..., wallet_state=...)" on first run,
-  "Schema (Orleans + wallet_state + wallet_outbox) already present;
-  skipping bootstrap" on subsequent runs. Then look for the
+  "Bootstrapping schema (orleans=..., membership=...,
+  wallet_state=...)": all three are False on first run and True on
+  subsequent runs. Then look for the
   "WalletOutboxDrainer started; poll 25ms, idle 100ms, batch 200" log
   line - that is the background service that takes Kafka publishing
   off the request path.
