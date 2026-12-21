@@ -12,8 +12,7 @@ public sealed class PostgresWalletStateStoreCorrectnessTests
     [Fact]
     public async Task Durable_Receipt_And_Version_Prevent_Replay_And_Stale_Overwrite()
     {
-        await using var postgres = new PostgreSqlBuilder()
-            .WithImage("postgres:17-alpine")
+        await using var postgres = new PostgreSqlBuilder("postgres:17-alpine")
             .WithDatabase("walletdb")
             .Build();
         await postgres.StartAsync();

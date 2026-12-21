@@ -35,12 +35,10 @@ public sealed class OutboxPipelineIntegrationTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        _postgres = new PostgreSqlBuilder()
-            .WithImage("postgres:17-alpine")
+        _postgres = new PostgreSqlBuilder("postgres:17-alpine")
             .WithDatabase("walletdb")
             .Build();
-        _kafka = new KafkaBuilder()
-            .WithImage("confluentinc/cp-kafka:7.6.1")
+        _kafka = new KafkaBuilder("confluentinc/cp-kafka:7.6.1")
             .Build();
 
         await Task.WhenAll(_postgres.StartAsync(), _kafka.StartAsync());
