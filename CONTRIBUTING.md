@@ -20,6 +20,10 @@ v2's Aspire AppHost starts local Postgres and Kafka containers.
 dotnet format GrainWallet.slnx --verify-no-changes --no-restore --severity error
 dotnet build GrainWallet.slnx -c Release --no-restore -warnaserror
 dotnet test GrainWallet.slnx -c Release --no-build
+
+# The two versions, each from its own solution. Their tests start containers, so Docker has to be running.
+dotnet test v1/GrainWallet.slnx -c Release
+dotnet test v2/GrainWallet.slnx -c Release
 ```
 
 Or use the VS Code compound `Compare: v1 + v2 + Dashboard` to run everything together.
@@ -35,6 +39,7 @@ version:
    the others.
 3. Add it to `src/GrainWallet.Dashboard/appsettings.json`'s `Projects` list.
 4. Update the README's version table and the Compare compound in `.vscode/`.
+5. Add it to the `versions` matrix in `.github/workflows/ci.yml`, so CI builds and tests it.
 
 ## Code standards
 

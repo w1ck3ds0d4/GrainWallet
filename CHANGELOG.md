@@ -9,6 +9,7 @@ All notable changes to this project are documented here. Format loosely follows
 - First-time-cloner README walkthrough with a captured screenshot.
 - CI calls the SecureCheck reusable workflow from the wickitlab organization.
 - Documented the Dashboard bench result and run-status types.
+- CI builds and tests v1 and v2, each from its own solution.
 
 ## v2 hardening (2026, merged to main)
 - Rename PlayerWallet to GrainWallet and patch a MessagePack CVE (#28).

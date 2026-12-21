@@ -21,8 +21,8 @@ env:
   CI: "true"
 
 jobs:
-  gates:
-    name: format + build + test
+  dashboard:
+    name: dashboard
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -37,7 +37,7 @@ jobs:
         with:
           dotnet-version: "10.0.x"
           cache: true
-          cache-dependency-path: '**/*.csproj'
+          cache-dependency-path: 'src/**/*.csproj'
 
       - name: Restore
         run: dotnet restore GrainWallet.slnx
@@ -58,6 +58,57 @@ jobs:
           name: test-results
           path: "**/TestResults/*.trx"
           if-no-files-found: ignore
+
+  # GrainWallet.slnx above holds only the dashboard, so each version is built and tested from its own solution.
+  versions:
+    name: ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [v1, v2]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+          cache: true
+          cache-dependency-path: '${{ matrix.version }}/**/*.csproj'
+
+      - name: Build
+        run: dotnet build ${{ matrix.version }}/GrainWallet.slnx -c Release
+
+      # The component tests start their own Postgres and Kafka containers.
+      - name: Test
+        run: dotnet test ${{ matrix.version }}/GrainWallet.slnx -c Release --no-build --logger "trx;LogFileName=test-results.trx"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.version }}
+          path: "**/TestResults/*.trx"
+          if-no-files-found: ignore
+
+  # Branch protection on main requires this name, so this one check answers for all of them.
+  gates:
+    name: format + build + test
+    needs: [dashboard, versions]
+    # always(), because GitHub counts a skipped required check as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed
+        env:
+          DASHBOARD: ${{ needs.dashboard.result }}
+          VERSIONS: ${{ needs.versions.result }}
+        run: |
+          echo "dashboard: $DASHBOARD, v1 and v2: $VERSIONS"
+          [ "$DASHBOARD" = success ] && [ "$VERSIONS" = success ]
 
   automerge:
     name: Auto-merge Dependabot patch updates
