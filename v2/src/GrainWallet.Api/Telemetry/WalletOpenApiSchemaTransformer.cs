@@ -29,13 +29,17 @@ internal sealed class WalletOpenApiSchemaTransformer : IOpenApiSchemaTransformer
     public Task TransformAsync(OpenApiSchema schema, OpenApiSchemaTransformerContext context, CancellationToken cancellationToken)
     {
         var type = context.JsonTypeInfo.Type;
-        schema.Example = type switch
+        var example = type switch
         {
             _ when type == typeof(WalletOperationRequest) => WalletOperationRequestExample.DeepClone(),
             _ when type == typeof(Money) => MoneyExample.DeepClone(),
             _ when type == typeof(WalletBalanceResponse) => WalletBalanceResponseExample.DeepClone(),
-            _ => schema.Example,
+            _ => null,
         };
+        if (example is not null)
+        {
+            schema.Examples = [example];
+        }
         return Task.CompletedTask;
     }
 }
