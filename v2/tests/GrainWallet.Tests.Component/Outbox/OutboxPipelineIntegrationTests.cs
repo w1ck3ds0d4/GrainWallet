@@ -125,12 +125,27 @@ public sealed class OutboxPipelineIntegrationTests : IAsyncLifetime
             Enumerable.Range(1, EventCount).Select(value => new Money(value, "EUR")),
             consumed.Select(walletEvent => walletEvent.BalanceAfter));
 
-        await using var connection = await _dataSource.OpenConnectionAsync();
-        await using var cmd = new NpgsqlCommand(
-            "SELECT COUNT(*) FILTER (WHERE published_at IS NULL) FROM wallet_outbox",
-            connection);
-        var pending = Convert.ToInt64(await cmd.ExecuteScalarAsync() ?? 0L);
-        Assert.Equal(0, pending);
+        // The drainer commits published_at only after Kafka acknowledges the batch, so the consumer can read the last event before the outbox is empty.
+        Assert.Equal(0, await WaitForPendingAsync(DrainBudget));
+    }
+
+    private async Task<long> WaitForPendingAsync(TimeSpan budget)
+    {
+        var elapsed = Stopwatch.StartNew();
+        while (true)
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync();
+            await using var cmd = new NpgsqlCommand(
+                "SELECT COUNT(*) FILTER (WHERE published_at IS NULL) FROM wallet_outbox",
+                connection);
+            var pending = Convert.ToInt64(await cmd.ExecuteScalarAsync() ?? 0L);
+            if (pending == 0 || elapsed.Elapsed >= budget)
+            {
+                return pending;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(100));
+        }
     }
 
     private async Task<List<FundsAdded>> ConsumeUntilAsync(int expected, TimeSpan budget)

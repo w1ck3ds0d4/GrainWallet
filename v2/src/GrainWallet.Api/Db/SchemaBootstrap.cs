@@ -5,15 +5,17 @@ namespace GrainWallet.Api.Db;
 
 /// <summary>
 /// Applies the Orleans AdoNet PostgreSQL schema before the silo starts. Reads
-/// the vendored PostgreSQL-Main.sql + PostgreSQL-Persistence.sql scripts from
-/// embedded resources (Orleans 10 stopped shipping them in the NuGet) and runs
-/// them as a single transactional batch. Idempotent: if OrleansStorage is
-/// already present the bootstrap is a no-op.
+/// the vendored PostgreSQL-Main.sql, PostgreSQL-Persistence.sql and
+/// PostgreSQL-Clustering.sql scripts from embedded resources (Orleans 10
+/// stopped shipping them in the NuGet) and runs what is missing as a single
+/// transactional batch. Idempotent: an Orleans script runs only when its
+/// tables are missing, and the wallet script is safe to run on every start.
 /// </summary>
 internal static class SchemaBootstrap
 {
     private const string MainScriptResource = "GrainWallet.Api.Db.Schema.PostgreSQL-Main.sql";
     private const string PersistenceScriptResource = "GrainWallet.Api.Db.Schema.PostgreSQL-Persistence.sql";
+    private const string ClusteringScriptResource = "GrainWallet.Api.Db.Schema.PostgreSQL-Clustering.sql";
     private const string WalletStateAndOutboxScriptResource = "GrainWallet.Api.Db.Schema.WalletStateAndOutbox.sql";
 
     public static async Task EnsureOrleansSchemaAsync(string connectionString, ILogger logger, CancellationToken cancellationToken = default)
@@ -21,13 +23,15 @@ internal static class SchemaBootstrap
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(cancellationToken);
 
-        // OrleansStorage stays for cluster/membership tables even though the wallet grain no longer routes state through Orleans's AdoNet storage provider.
+        // The silo keeps its cluster membership in OrleansMembershipTable. OrleansStorage comes from the persistence script, which the wallet grain no longer uses.
         var orleansPresent = await TableExistsAsync(connection, "orleansstorage", cancellationToken);
+        var membershipPresent = await TableExistsAsync(connection, "orleansmembershiptable", cancellationToken);
         var walletStatePresent = await TableExistsAsync(connection, "wallet_state", cancellationToken);
 
         logger.LogInformation(
-            "Bootstrapping schema (orleans={OrleansPresent}, wallet_state={WalletStatePresent}).",
+            "Bootstrapping schema (orleans={OrleansPresent}, membership={MembershipPresent}, wallet_state={WalletStatePresent}).",
             orleansPresent,
+            membershipPresent,
             walletStatePresent);
 
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
@@ -37,6 +41,13 @@ internal static class SchemaBootstrap
             {
                 await ExecuteEmbeddedScriptAsync(connection, transaction, MainScriptResource, cancellationToken);
                 await ExecuteEmbeddedScriptAsync(connection, transaction, PersistenceScriptResource, cancellationToken);
+            }
+
+            // Has its own check, because databases made before this script shipped have the
+            // storage tables but no membership tables.
+            if (!membershipPresent)
+            {
+                await ExecuteEmbeddedScriptAsync(connection, transaction, ClusteringScriptResource, cancellationToken);
             }
 
             // The wallet script contains idempotent migrations and must run on existing v1/v2
