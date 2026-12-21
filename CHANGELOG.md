@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
+- v2 starts on an empty Postgres database: its schema bootstrap now applies Orleans' clustering script, which the repo did not ship before.
 - Reviewer-facing v1 vs v2 diff badge on the Dashboard.
 - First-time-cloner README walkthrough with a captured screenshot.
 - CI calls the SecureCheck reusable workflow from the wickitlab organization.
