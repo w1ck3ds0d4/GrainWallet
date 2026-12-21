@@ -25,7 +25,7 @@ var disableKafka = Environment.GetEnvironmentVariable("GRAINWALLET_DISABLE_KAFKA
 
 // Pin the API HTTP endpoint so the load harness and manual smoke tests can target a stable URL. Override via WALLET_API_HOST_PORT.
 var apiHostPort = int.TryParse(Environment.GetEnvironmentVariable("WALLET_API_HOST_PORT"), out var apiPort) ? apiPort : 5000;
-var api = builder.AddProject<Projects.GrainWallet_Api>("api")
+var api = builder.AddDotnetProject("api", "../GrainWallet.Api/GrainWallet.Api.csproj")
     .WithHttpEndpoint(port: apiHostPort, name: "http")
     .WithReference(orleansDb)
     .WaitFor(orleansDb);
