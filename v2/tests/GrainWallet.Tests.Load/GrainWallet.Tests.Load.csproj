@@ -6,7 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="NBomber" Version="6.7.1" />
-    <PackageReference Include="MessagePack" Version="4.1.1" />
+    <PackageReference Include="MessagePack" Version="4.1.2" />
     <PackageReference Include="NBomber.Http" Version="7.0.0" />
   </ItemGroup>
 
